@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Loader2, FileSearch, Stethoscope, AlertCircle, ArrowRight, Heart, Edit3 } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Loader2, FileSearch, Stethoscope, AlertCircle, ArrowRight, Heart, Edit3, Trash2, Sparkles, ExternalLink, Users } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 
 interface Diagnosis {
@@ -19,6 +19,34 @@ export default function App() {
   const [patientData, setPatientData] = useState('');
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<ApiResponse | null>(null);
+  const [visitorCount, setVisitorCount] = useState<number | null>(null);
+
+  useEffect(() => {
+    const fetchVisitorCount = async () => {
+      try {
+        const hasVisited = sessionStorage.getItem('nanda_visited');
+        const method = hasVisited ? 'GET' : 'POST';
+        const res = await fetch('/api/visitor-count', {
+          method,
+          headers: { 'Content-Type': 'application/json' },
+        });
+        if (res.ok) {
+          const data = await res.json();
+          setVisitorCount(data.count);
+          sessionStorage.setItem('nanda_visited', 'true');
+        } else {
+          setVisitorCount(1260);
+        }
+      } catch (err) {
+        setVisitorCount(1260);
+      }
+    };
+    fetchVisitorCount();
+  }, []);
+
+  const handleClear = () => {
+    setPatientData('');
+  };
 
   const handleAnalyze = async () => {
     if (!patientData.trim()) return;
@@ -63,6 +91,27 @@ export default function App() {
               <Heart size={18} className="fill-rose-100" />
             </p>
           </div>
+
+          {/* Action & Stats Bar */}
+          <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+            <a
+              href="https://script.google.com/macros/s/AKfycbx_BsZKF1y75ueDVr1nMKkWSWRIcgrTQYj4A7Uuww2Ov5P1OwPz3NQXBLreIT-qfQnsTA/exec"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-rose-500 to-rose-600 hover:from-rose-600 hover:to-rose-700 active:scale-95 text-white font-medium rounded-full text-sm shadow-sm hover:shadow transition-all group"
+            >
+              <Sparkles size={16} className="text-amber-200 group-hover:rotate-12 transition-transform" />
+              <span>พิเศษเฉพาะทาง</span>
+              <ExternalLink size={14} className="opacity-80" />
+            </a>
+
+            {visitorCount !== null && (
+              <div className="inline-flex items-center gap-2 px-4 py-2 bg-white/90 text-stone-600 font-medium rounded-full text-sm border border-stone-200/70 shadow-sm">
+                <Users size={16} className="text-rose-500" />
+                <span>จำนวนผู้เข้าใช้งาน: <strong className="text-stone-800 font-bold">{visitorCount.toLocaleString()}</strong> คน</span>
+              </div>
+            )}
+          </div>
         </header>
 
         {/* Main Content */}
@@ -72,10 +121,24 @@ export default function App() {
           <section className="bg-white rounded-3xl lg:rounded-[2rem] shadow-sm border border-stone-100 p-5 sm:p-6 lg:p-8 flex flex-col space-y-5 lg:space-y-6 relative overflow-hidden">
             <div className="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-rose-200 via-rose-300 to-rose-200"></div>
             
-            <label htmlFor="patient-data" className="text-lg sm:text-xl font-bold text-stone-700 flex items-center space-x-3">
-              <Edit3 size={24} className="text-rose-400" />
-              <span>บันทึกอาการผู้ป่วย</span>
-            </label>
+            <div className="flex items-center justify-between">
+              <label htmlFor="patient-data" className="text-lg sm:text-xl font-bold text-stone-700 flex items-center space-x-3">
+                <Edit3 size={24} className="text-rose-400" />
+                <span>บันทึกอาการผู้ป่วย</span>
+              </label>
+
+              {patientData.trim().length > 0 && (
+                <button
+                  type="button"
+                  onClick={handleClear}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs sm:text-sm font-medium text-rose-600 bg-rose-50 hover:bg-rose-100 active:bg-rose-200 rounded-xl transition-all border border-rose-200/60 shadow-sm"
+                  title="ล้างข้อความทั้งหมด"
+                >
+                  <Trash2 size={15} />
+                  <span>เคลียร์ข้อมูล</span>
+                </button>
+              )}
+            </div>
             
             <div className="relative flex-grow">
                <textarea
@@ -105,6 +168,7 @@ export default function App() {
               )}
             </button>
           </section>
+
 
           {/* Results Section */}
           <section className="bg-white rounded-[2rem] shadow-sm border border-stone-100 p-8 flex flex-col h-full min-h-[500px]">

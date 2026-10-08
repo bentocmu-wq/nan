@@ -1,6 +1,7 @@
 import express from 'express';
 import { GoogleGenAI } from '@google/genai';
 import path from 'path';
+import fs from 'fs';
 import { createServer as createViteServer } from 'vite';
 
 async function startServer() {
@@ -9,6 +10,34 @@ async function startServer() {
 
   // Middleware
   app.use(express.json());
+
+  // Visitor counter logic
+  let visitorCount = 1260;
+  const countFilePath = path.join(process.cwd(), 'visitor_count.txt');
+  try {
+    if (fs.existsSync(countFilePath)) {
+      const savedCount = parseInt(fs.readFileSync(countFilePath, 'utf8'), 10);
+      if (!isNaN(savedCount) && savedCount > 0) {
+        visitorCount = savedCount;
+      }
+    }
+  } catch (err) {
+    // Ignore error
+  }
+
+  app.get('/api/visitor-count', (req, res) => {
+    res.json({ count: visitorCount });
+  });
+
+  app.post('/api/visitor-count', (req, res) => {
+    visitorCount += 1;
+    try {
+      fs.writeFileSync(countFilePath, visitorCount.toString(), 'utf8');
+    } catch (err) {
+      // Ignore write error
+    }
+    res.json({ count: visitorCount });
+  });
 
   // API Route for diagnosis analysis
   app.post('/api/diagnose', async (req, res) => {
