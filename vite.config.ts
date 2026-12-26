@@ -11,23 +11,39 @@ export default defineConfig(() => {
       tailwindcss(),
       VitePWA({
         registerType: 'autoUpdate',
-        includeAssets: ['nurse.png'],
+        includeAssets: ['nurse-avatar.webp', 'icon-192.png', 'icon-512.png'],
+        workbox: {
+          navigateFallbackDenylist: [/^\/api\//],
+        },
         manifest: {
           name: 'NANDA-I Assistant (ป้านัน)',
           short_name: 'ป้านัน',
           description: 'ผู้ช่วยตั้ง Nursing Diagnosis อ้างอิง NANDA-I 2024-2026',
+          lang: 'th',
           theme_color: '#fce7f3',
           background_color: '#fcfbf9',
           display: 'standalone',
           icons: [
             {
-              src: 'nurse.png',
-              sizes: '192x192 512x512',
+              src: 'icon-192.png',
+              sizes: '192x192',
               type: 'image/png',
-              purpose: 'any maskable'
-            }
-          ]
-        }
+              purpose: 'any',
+            },
+            {
+              src: 'icon-512.png',
+              sizes: '512x512',
+              type: 'image/png',
+              purpose: 'any',
+            },
+            {
+              src: 'icon-512.png',
+              sizes: '512x512',
+              type: 'image/png',
+              purpose: 'maskable',
+            },
+          ],
+        },
       })
     ],
     resolve: {
